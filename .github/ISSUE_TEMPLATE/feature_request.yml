@@ -1,0 +1,27 @@
+name: Feature request
+description: 提出功能建议或 Windows 11 行为对齐需求
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 解决的问题
+      description: 请说明当前痛点或使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案
+    validations:
+      required: true
+  - type: textarea
+    id: windows-reference
+    attributes:
+      label: Windows 11 参考行为
+      description: 如有对应的 Windows 11 行为，请描述或截图说明
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案

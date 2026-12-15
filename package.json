@@ -1,0 +1,46 @@
+{
+  "name": "win11-explorer-mac",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A Windows 11-style file explorer for macOS, built with React and Tauri.",
+  "license": "MIT",
+  "author": "rowayl",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rowayl/mac-explorer.git"
+  },
+  "homepage": "https://rowayl.github.io/mac-explorer/",
+  "bugs": {
+    "url": "https://github.com/rowayl/mac-explorer/issues"
+  },
+  "keywords": ["windows11", "file-explorer", "macos", "tauri", "react"],
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "check": "npm run typecheck && tauri info",
+    "clean": "rm -rf dist src-tauri/target"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.13.12",
+    "@tauri-apps/api": "^2.9.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}

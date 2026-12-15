@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Explorer for macOS —— 面向 macOS 的 Windows 11 风格文件资源管理器。" />
+  <title>Explorer for macOS</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --text: #172033;
+      --muted: #627087;
+      --border: rgba(15, 23, 42, 0.10);
+      --accent: #0067c0;
+      --accent-soft: rgba(0, 103, 192, 0.10);
+      --shadow: 0 18px 48px rgba(15, 23, 42, 0.10);
+      --radius: 18px;
+      --max: 1120px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1420;
+        --surface: rgba(27, 34, 51, 0.76);
+        --surface-solid: #1b2233;
+        --text: #eef3fb;
+        --muted: #a7b3c7;
+        --border: rgba(255, 255, 255, 0.10);
+        --accent: #4cc2ff;
+        --accent-soft: rgba(76, 194, 255, 0.12);
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 520px at 12% -10%, var(--accent-soft), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .skip-link {
+      position: absolute; left: 12px; top: -60px; z-index: 100;
+      padding: 8px 14px; border-radius: 10px; background: var(--accent); color: #fff;
+    }
+    .skip-link:focus { top: 12px; }
+    .container { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface); backdrop-filter: blur(18px) saturate(1.4);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      min-height: 64px; display: flex; align-items: center; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.16); }
+    .nav-links { display: flex; gap: 6px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      padding: 8px 12px; border-radius: 10px; color: var(--muted); font-size: 14px; white-space: nowrap;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .nav-links a:hover { background: var(--accent-soft); color: var(--text); }
+    .hero { padding: 88px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 700;
+    }
+    h1 { margin: 18px 0 16px; font-size: clamp(38px, 6vw, 64px); line-height: 1.08; letter-spacing: -0.045em; }
+    .lead { max-width: 620px; margin: 0; color: var(--muted); font-size: clamp(16px, 2vw, 19px); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+      padding: 0 18px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-solid); font-weight: 650; transition: transform 120ms var(--ease), background-color 120ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hero-card {
+      position: relative; padding: 22px; border: 1px solid var(--border); border-radius: 24px;
+      background: var(--surface); box-shadow: var(--shadow);
+    }
+    .hero-card img { display: block; width: min(220px, 70%); margin: 0 auto 18px; }
+    .window-preview { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface-solid); }
+    .preview-bar { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--border); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+    .preview-body { display: grid; grid-template-columns: 96px 1fr; min-height: 150px; }
+    .preview-side { border-right: 1px solid var(--border); padding: 12px; color: var(--muted); font-size: 12px; }
+    .preview-side span { display: block; padding: 5px 6px; border-radius: 6px; }
+    .preview-side span.active { background: var(--accent-soft); color: var(--accent); }
+    .preview-main { padding: 14px; }
+    .preview-row { height: 28px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+    .preview-row:last-child { border-bottom: 0; }
+    .preview-row b { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+    section { padding: 56px 0; }
+    .section-head { margin-bottom: 26px; }
+    .section-head h2 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.03em; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 720px; }
+    .grid { display: grid; gap: 16px; }
+    .grid.features { grid-template-columns: repeat(3, 1fr); }
+    .card {
+      padding: 22px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card-index { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; margin-bottom: 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; }
+    .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; align-items: start; }
+    pre {
+      margin: 0; padding: 18px; border-radius: 14px; overflow-x: auto;
+      background: var(--surface-solid); border: 1px solid var(--border); color: var(--text);
+      font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .tree { color: var(--muted); }
+    .tree b { color: var(--text); }
+    .steps { counter-reset: step; display: grid; gap: 12px; }
+    .step { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+    .step::before {
+      content: counter(step); width: 28px; height: 28px; display: grid; place-items: center;
+      border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px;
+    }
+    .step strong { display: block; }
+    .step span { color: var(--muted); font-size: 14px; }
+    .faq { display: grid; gap: 12px; }
+    details { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 0 18px; }
+    summary { cursor: pointer; padding: 16px 0; font-weight: 650; }
+    details p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .site-footer { margin-top: 32px; padding: 28px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .footer-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a:hover { color: var(--accent); }
+    @media (max-width: 900px) {
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .grid.features { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding-top: 56px; }
+    }
+    @media (max-width: 640px) {
+      .container { width: min(var(--max), calc(100% - 28px)); }
+      .nav { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 0; }
+      .nav-links { width: 100%; margin-left: 0; }
+      .grid.features { grid-template-columns: 1fr; }
+      .hero-card { padding: 14px; }
+      .preview-body { grid-template-columns: 1fr; }
+      .preview-side { display: none; }
+      section { padding: 40px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top"><img src="assets/app-icon.png" alt="Explorer for macOS 图标" />Explorer for macOS</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#overview">概览</a>
+        <a href="#features">功能</a>
+        <a href="#architecture">架构</a>
+        <a href="#getting-started">开始使用</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="top"></div>
+    <div class="container hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">React · TypeScript · Tauri 2</span>
+          <h1>在 macOS 上<br />使用 Windows 11 资源管理器</h1>
+          <p class="lead">以 Windows 11 文件资源管理器为交互蓝本，结合 macOS 原生文件能力与 Tauri 桌面运行时，提供一致、清晰、可维护的文件浏览体验。</p>
+          <div class="actions">
+            <a class="btn primary" href="#getting-started">快速开始</a>
+            <a class="btn" href="README.md">阅读文档</a>
+            <a class="btn" href="CONTRIBUTING.md">参与贡献</a>
+          </div>
+        </div>
+        <div class="hero-card" aria-label="应用界面示意">
+          <img src="assets/app-icon.png" alt="应用图标" />
+          <div class="window-preview">
+            <div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="preview-body">
+              <div class="preview-side"><span class="active">主文件夹</span><span>桌面</span><span>下载</span><span>文档</span><span>此电脑</span></div>
+              <div class="preview-main">
+                <div class="preview-row"><b></b>名称</div>
+                <div class="preview-row"><b></b>修改日期</div>
+                <div class="preview-row"><b></b>类型</div>
+                <div class="preview-row"><b></b>大小</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="overview">
+      <div class="container section-head">
+        <h2>设计目标</h2>
+        <p>复刻核心交互，而不是简单模仿外观。重点放在选择、导航、搜索和窗口状态的一致性上。</p>
+      </div>
+      <div class="container grid features">
+        <article class="card"><span class="card-index">01</span><h3>交互一致</h3><p>标签页、命令栏、地址栏、框选、右键菜单与键盘操作对齐 Windows 11。</p></article>
+        <article class="card"><span class="card-index">02</span><h3>原生能力</h3><p>通过 Rust/Tauri 执行目录遍历、文件操作、回收站、ZIP、拖放与 Spotlight 搜索。</p></article>
+        <article class="card"><span class="card-index">03</span><h3>双语界面</h3><p>中文/英文双向文案同步，主题与语言偏好持久化到应用配置目录。</p></article>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container section-head">
+        <h2>核心功能</h2>
+        <p>覆盖日常文件管理的高频路径，保持界面层级稳定且易于扩展。</p>
+      </div>
+      <div class="container grid features">
+        <article class="card"><span class="card-index">F1</span><h3>浏览与预览</h3><p>详细信息、列表、平铺、内容、大图标等视图；缩略图与侧边详情窗格。</p></article>
+        <article class="card"><span class="card-index">F2</span><h3>文件操作</h3><p>新建、重命名、复制、移动、删除、恢复、压缩、快捷方式与冲突处理。</p></article>
+        <article class="card"><span class="card-index">F3</span><h3>递归搜索</h3><p>默认使用 Spotlight 索引；隐藏文件与外置卷回退到目录遍历。</p></article>
+        <article class="card"><span class="card-index">F4</span><h3>选择模型</h3><p>单击、Shift、Ctrl/Cmd、框选、右键选择语义与空白点击清除。</p></article>
+        <article class="card"><span class="card-index">F5</span><h3>窗口状态</h3><p>最大化圆角归零、统一动画曲线，并支持系统“减少动态效果”。</p></article>
+        <article class="card"><span class="card-index">F6</span><h3>持久化设置</h3><p>主题、隐藏文件显示与语言写入 Tauri 配置目录，重启后保持一致。</p></article>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container split">
+        <div class="section-head">
+          <h2>项目架构</h2>
+          <p>前端只负责状态与呈现；文件系统能力集中在 Rust 层，权限声明单独维护。</p>
+          <p class="tree">
+            <b>src/</b> — React 组件、类型、工具与 i18n<br />
+            <b>src-tauri/src/</b> — 命令、状态与原生拖放<br />
+            <b>docs/</b> — 项目主页与静态资源<br />
+            <b>scripts/</b> — 图标生成脚本
+          </p>
+        </div>
+        <pre><code>npm install
+npm run typecheck
+npm run tauri:dev
+
+# 生产构建
+npm run build
+npm run tauri:build</code></pre>
+      </div>
+    </section>
+
+    <section id="getting-started">
+      <div class="container split">
+        <div class="section-head">
+          <h2>开始使用</h2>
+          <p>当前发布包面向 Apple Silicon。首次运行未公证的应用需要手动放行。</p>
+        </div>
+        <div class="steps">
+          <div class="step"><div><strong>下载安装包</strong><span>选择 DMG（推荐）或 ZIP。</span></div></div>
+          <div class="step"><div><strong>移动到应用程序</strong><span>打开 DMG 后将 Explorer.app 拖入 Applications。</span></div></div>
+          <div class="step"><div><strong>首次打开</strong><span>右键应用 → 打开，或执行 xattr -cr /Applications/Explorer.app。</span></div></div>
+          <div class="step"><div><strong>配置偏好</strong><span>在“文件夹选项”中设置主题、语言和隐藏文件显示。</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container section-head">
+        <h2>常见问题</h2>
+        <p>关于兼容性、搜索与分发的简要说明。</p>
+      </div>
+      <div class="container faq">
+        <details><summary>支持 Intel Mac 吗？</summary><p>当前默认发布包为 arm64，仅支持 Apple Silicon。Intel 与 universal 构建需要额外配置 CI。</p></details>
+        <details><summary>为什么搜索很大目录仍然较慢？</summary><p>普通搜索使用 Spotlight 索引。隐藏文件与外置卷会回退到目录遍历，速度取决于目录规模。</p></details>
+        <details><summary>为什么会看到 Gatekeeper 提示？</summary><p>当前应用为 ad-hoc 签名，未使用 Apple Developer ID 公证。正式分发需要签名与公证流程。</p></details>
+        <details><summary>设置保存在哪里？</summary><p>设置保存在 Tauri 应用配置目录的 settings.json，不会上传网络。</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>© 2026 rowayl · MIT License</span>
+      <span class="footer-links"><a href="https://github.com/rowayl/mac-explorer">GitHub</a><a href="README.md">README</a><a href="CONTRIBUTING.md">Contributing</a><a href="SECURITY.md">Security</a><a href="LICENSE">License</a></span>
+    </div>
+  </footer>
+</body>
+</html>
